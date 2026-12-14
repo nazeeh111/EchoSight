@@ -155,3 +155,27 @@ window.addEventListener('resize', () => drawProfile(Number(slider.value)));
 element('axial-view').hidden = false;
 element('axial-link').hidden = false;
 draw();
+
+// Link a scene-level comparison to the original native coordinate and profile.
+function followPixel() {
+  const match = /^#pixel=(\d{1,2}),(\d{1,2})$/.exec(location.hash);
+  if (!match) return;
+  const row = Number(match[1]), column = Number(match[2]);
+  if (row >= side || column >= side) return;
+  selectPixel(column, row);
+  const {crossings} = inspectPixel();
+  const preferred = crossings[diagnostic.divisors.indexOf(diagnostic.default_divisor)];
+  const index = inWindow(preferred) ? preferred : crossings.find(inWindow);
+  if (index !== undefined) selectFrame(index - spec.first_volume_index_zero_based);
+  document.querySelector('.diagnostics').open = true;
+  canvas.focus();
+}
+const inspectSpan = element('inspect-span');
+if (inspectSpan) {
+  inspectSpan.hidden = false;
+  inspectSpan.addEventListener('click', () => {
+    if (location.hash === inspectSpan.hash) followPixel();
+  });
+}
+window.addEventListener('hashchange', followPixel);
+followPixel();

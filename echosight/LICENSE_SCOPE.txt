@@ -47,3 +47,9 @@ the original public slice bytes, projection PNGs and threshold diagnostics
 without performing a reconstruction or altering the hosted attribution notice.
 This inventory does not add any path to LICENSE_SCOPE.json or extend the
 exact MIT grant described above.
+
+The bundled notices/li2025/threshold-diagnostics.json is the unchanged
+published Figure 2 derivative from EchoSight Pages revision
+02973b002af047e7a6fc74f355021ae54826471a, under the Figure 2 attribution and
+terms above. The comparison adds counts, first-crossing spans, a support map
+and pixel navigation. Neither raw measured data nor volume arrays are bundled.

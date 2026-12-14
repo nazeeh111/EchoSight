@@ -1,7 +1,7 @@
 name: Checks
 on:
   push:
-    branches: [backend/implementation]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -10,7 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -39,3 +41,18 @@ jobs:
           python -m venv --system-site-packages work/installed
           work/installed/bin/python -m pip install --no-deps --force-reinstall work/wheel/*.whl
           work/installed/bin/python -I tools/check_distribution.py
+
+      - name: Read original public Figure 2 display
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 6a99be15b81fb990f3a41ec3dd236cdcdf663778
+          persist-credentials: false
+          path: work/original-fig2
+      - name: Verify the measured explorer in offline Chrome
+        run: |
+          python -m pip install --only-binary=:all: playwright==1.65.2
+          cmp work/original-fig2/threshold-diagnostics.json echosight/notices/li2025/threshold-diagnostics.json
+          mkdir work/inspection
+          cp work/original-fig2/NOTICE.md work/original-fig2/threshold-diagnostics.json work/inspection/
+          python -m tools.reframe_published_inspection work/original-fig2 work/inspection/index.html
+          python tests/browser_inspection.py work/inspection/index.html

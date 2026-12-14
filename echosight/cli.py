@@ -134,8 +134,14 @@ def _run_stored_session(store, session_id):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="EchoSight: measured ultrasound reconstruction and experimental room-recording tools. Synthetic demos do not validate physical performance.")
+    parser = argparse.ArgumentParser(prog="echosight", description="EchoSight: measured ultrasound reconstruction and experimental room-recording tools. Synthetic demos do not validate physical performance.")
     sub = parser.add_subparsers(dest="command", required=True)
+    command = sub.add_parser("nlos-thresholds", help="compare five threshold rules on saved Figure 2 results")
+    command.add_argument("--run", type=Path, help="completed nlos-fig2 directory (default: bundled published data)")
+    view = command.add_mutually_exclusive_group()
+    view.add_argument("--pixel", nargs=2, type=int, metavar=("ROW", "COLUMN"),
+                      help="inspect a zero-based display position in the JSON summary")
+    view.add_argument("--csv", action="store_true", help="write all 3025 pixels as CSV with one-based bins")
     command = sub.add_parser("nlos-fig2", help="reconstruct the pinned external measured Fig2 ultrasound scene offline")
     command.add_argument("--input", type=Path, required=True, help="caller-provided exact official Fig2 MAT; never downloaded automatically")
     command.add_argument("--output", type=Path, required=True, help="new directory; preserves partial output on failure")
@@ -228,7 +234,10 @@ def main(argv=None):
             if context is not None:
                 for destination in generated_results:
                     _require_distinct_output(destination, [context])
-        if args.command == "nlos-fig2":
+        if args.command == "nlos-thresholds":
+            from .nlos_thresholds import inspect_thresholds
+            inspect_thresholds(args.run, args.pixel, args.csv, sys.stdout)
+        elif args.command == "nlos-fig2":
             from .nlos import process_fig2
             from subprocess import TimeoutExpired
             try:

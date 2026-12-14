@@ -5,6 +5,50 @@ a dinosaur and a resolution star from reflected ultrasound. PHANTOM is this
 measured-imaging direction inside EchoSight. It shares the package and CLI;
 the supplied room demo model is a separate simulation.
 
+## Compare the five thresholds
+
+After the [source installation](../README.md#install-the-backend), use
+`echosight nlos-thresholds` to summarize the saved diagnostic grids or
+`echosight nlos-thresholds --pixel 35 39` to include an individual position.
+No raw input, FFT, device or internet connection is needed. For tabular
+analysis, `echosight nlos-thresholds --csv` writes one row per display
+pixel to standard output with source type, bin spacing and diagnostic digest.
+
+The bundled file is the exact [published diagnostic data](https://github.com/nazeeh111/EchoSight/blob/02973b002af047e7a6fc74f355021ae54826471a/threshold-diagnostics.json)
+derived from Li et al.’s [Figure 2 measurement](https://researchdata.gla.ac.uk/2046/).
+SHA-256 is `a5b32a4bc3b0dbf68db3869bd99742d51586d631121bd3b967661d43e640e3c0`.
+It contains first crossings and axial maxima. The raw measurements and the
+full reconstructed volume remain external.
+
+| Maximum divided by | Detected pixels | Unknown pixels |
+| ---: | ---: | ---: |
+| 3 | 431 | 2594 |
+| 4 | 594 | 2431 |
+| 4.5 (default) | 645 | 2380 |
+| 5 | 692 | 2333 |
+| 6 | 757 | 2268 |
+
+Each number uses the **first strict crossing**, computed before display
+quantization on the full volume. A higher divisor lowers the threshold.
+`span_bins` is the difference between latest and earliest detected first
+crossings. Fewer than two detections yields null. Equal crossings yield
+zero. Missing values are empty in CSV and null in JSON. Ties for the widest
+span use the first display position in row-major order.
+
+Display and native array coordinates start at zero, with both lateral axes
+reversed. Display (35, 39) refers to native (19, 15). Source bins count from
+one. [Inspect this pixel](https://nazeeh111.github.io/EchoSight/#pixel=35,39)
+to see the 19-bin span under four detected rules. This is threshold
+sensitivity in unregistered source coordinates. The five rules are neither
+independent observations nor confidence intervals.
+
+To examine a completed local reconstruction, add `--run work/fig2`. The
+command reads only `report.json` and `threshold-diagnostics.json` from that
+directory, checks their recorded identities and counts, and rejects runs
+marked failed. It checks consistency with your supplied report without
+authenticating its origin or rerunning the measurement. Preserve the full
+output for independent recomputation.
+
 ## Exact input and execution
 
 [Install the backend](../README.md#install-the-backend): Python 3.12,
@@ -83,13 +127,21 @@ loading the entire 75.6 MB volume at once. `preflight.json`, `run.json` and
 quantized display subset; its native indices, scaling and hash are in the report.
 
 The hosted explorer uses the same renderer as `inspection.html`. The two saved
-projections, source notes and links also work with JavaScript disabled. To
-rebuild the first hosted explorer design update from the pinned public snapshot,
-run `python -m tools.reframe_published_inspection /path/to/6a99be15-snapshot index.html`
-from the source repository. The snapshot contains the original `index.html` and
-`threshold-diagnostics.json`. Keep the original sidecar and `NOTICE.md` alongside
-the generated page. Reframing retains the saved signal and introduces no new
-reconstruction or threshold calculation.
+projections, source notes and links also work with JavaScript disabled. To regenerate the public explorer locally from the pinned public snapshot,
+run these commands in a full source checkout with the Pages history. Both
+output folders must be new.
+
+```sh
+mkdir -p work
+mkdir work/original-fig2 work/inspection
+git archive 6a99be15b81fb990f3a41ec3dd236cdcdf663778 index.html threshold-diagnostics.json NOTICE.md | tar -x -C work/original-fig2
+cp work/original-fig2/NOTICE.md work/original-fig2/threshold-diagnostics.json work/inspection/
+python -m tools.reframe_published_inspection work/original-fig2 work/inspection/index.html
+```
+
+This reuses the saved projections, quantized slices and full-precision
+crossing decisions. The comparison summarizes those decisions without
+recomputing any amplitudes or crossings.
 
 ## Method, evidence and limits
 
@@ -119,7 +171,7 @@ A first threshold crossing can reflect ringing.
 This work does not establish new hardware measurements, arbitrary-wall imaging,
 hidden solid geometry or an adaptive-method advantage. The paper already proposes
 adaptive selection. Existing room/simulation failures remain in the
-[frozen room state](https://github.com/nazeeh111/EchoSight/blob/backend/implementation/STATE.md)
+[frozen room state](https://github.com/nazeeh111/EchoSight/blob/main/STATE.md)
 and [evaluation guide](EVALUATION.md); the new route does not erase those results.
 
 ## Inspect a pixel profile and threshold sensitivity
