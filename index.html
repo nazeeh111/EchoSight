@@ -36,7 +36,7 @@ button:disabled { cursor: default; opacity: .45; }
 .mast a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .mast a:hover { text-decoration: underline; }
 .wordmark { font-size: 21px; font-weight: 760; letter-spacing: -.046em; }
-.mast nav { display: flex; gap: clamp(12px, 3vw, 38px); font-size: 14px; }
+.mast nav { display: flex; flex-wrap: wrap; gap: clamp(12px, 3vw, 38px); font-size: 14px; }
 .intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(16px, 4vw, 60px); align-items: end; padding-block: 28px 30px; }
 .sample { font-size: 14px; font-weight: 650; color: var(--muted); margin-bottom: 7px; }
 h1, h2, h3 { line-height: 1.12; letter-spacing: -.044em; }
@@ -110,6 +110,13 @@ figcaption { margin-top: 6px; font-size: 14px; }
 .metadata dt, .hashes dt { font-weight: 650; }
 .metadata dd, .hashes dd { margin-bottom: 6px; }
 .hashes dd { overflow-wrap: anywhere; }
+.support-grid { display: block; width: min(100%, 440px); border: 1px solid var(--line); }
+.support p { margin-top: 16px; max-width: 56ch; }
+.support-counts { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.support-counts caption { font-size: 1.3rem; margin-bottom: 12px; }
+.support-counts td, .support-counts th { padding-block: 8px; }
+.support-counts th:not(:first-child), .support-counts td { text-align: right; width: 32%; }
+.support-counts tbody th { font-weight: 500; }
 @media (min-width: 900px) { .scan { position: sticky; top: 0; align-self: start; } }
 @media (max-width: 880px) {
   .workspace { grid-template-columns: 1fr; }
@@ -118,7 +125,7 @@ figcaption { margin-top: 6px; font-size: 14px; }
   .intro > p { max-width: 64ch; }
 }
 @media (max-width: 600px) {
-  .mast { min-height: 56px; gap: 7px; }
+  .mast { flex-wrap: wrap; min-height: 56px; gap: 7px; }
   .mast nav { gap: 10px; font-size: 12px; }
   .wordmark { font-size: 18px; }
   .intro { padding-bottom: 18px; gap: 9px; }
@@ -136,7 +143,7 @@ figcaption { margin-top: 6px; font-size: 14px; }
 <a class="skip" href="#main">Skip to explorer</a>
 <header class="mast wrap">
   <a class="wordmark" href="https://github.com/nazeeh111/EchoSight">EchoSight</a>
-  <nav aria-label="Explorer"><a id="axial-link" href="#axial-view" hidden>Axial viewer</a><a href="#projections">Projections</a><a href="#sources">Sources</a></nav>
+  <nav aria-label="Explorer"><a id="axial-link" href="#axial-view" hidden>Axial viewer</a><a href="#sensitivity">Thresholds</a><a href="#projections">Projections</a><a href="#sources">Sources</a></nav>
 </header>
 <main id="main">
 <section class="intro wrap" aria-labelledby="title">
@@ -184,6 +191,32 @@ figcaption { margin-top: 6px; font-size: 14px; }
   <p class="instrument-note">Nearest-neighbor view of 511 saved slices on the native 55 × 55 array. Coordinates use the unregistered source plane. The viewer opens at the strongest saved display sample. An amplitude rounded to zero does not establish free space.</p>
 </section>
 <noscript><p class="wrap fallback">The axial viewer uses JavaScript. The original projection images and source notes are available below.</p></noscript>
+<section class="projections wrap" id="sensitivity" aria-labelledby="sensitivity-title">
+  <div class="section-head">
+    <h2 id="sensitivity-title">Which pixels persist?</h2>
+    <p>Change the threshold and a return can appear, disappear or shift in depth. The map compares five first-crossing rules on the same full-precision reconstruction. It shows threshold sensitivity, not confidence.</p>
+  </div>
+  <div class="projection-pair support">
+    <figure>
+      <svg class="support-grid" viewBox="0 0 55 55" role="img" aria-labelledby="support-caption" shape-rendering="crispEdges">
+        <rect width="55" height="55" fill="#fff"/>
+        <path d="M7 3.5h1M8 3.5h1M9 3.5h1M15 3.5h1M16 3.5h1M17 3.5h1M7 4.5h1M8 4.5h1M9 4.5h1M10 4.5h1M15 4.5h1M16 4.5h1M17 4.5h1M6 5.5h1M7 5.5h1M8 5.5h1M9 5.5h1M10 5.5h1M11 5.5h1M12 5.5h1M13 5.5h1M14 5.5h1M15 5.5h1M16 5.5h1M17 5.5h1M18 5.5h1M6 6.5h1M7 6.5h1M8 6.5h1M9 6.5h1M10 6.5h1M11 6.5h1M12 6.5h1M13 6.5h1M14 6.5h1M15 6.5h1M16 6.5h1M17 6.5h1M18 6.5h1M6 7.5h1M7 7.5h1M8 7.5h1M9 7.5h1M10 7.5h1M11 7.5h1M12 7.5h1M13 7.5h1M14 7.5h1M15 7.5h1M16 7.5h1M17 7.5h1M18 7.5h1M6 8.5h1M7 8.5h1M8 8.5h1M9 8.5h1M10 8.5h1M11 8.5h1M12 8.5h1M13 8.5h1M14 8.5h1M15 8.5h1M16 8.5h1M17 8.5h1M18 8.5h1M6 9.5h1M7 9.5h1M8 9.5h1M9 9.5h1M10 9.5h1M11 9.5h1M12 9.5h1M13 9.5h1M14 9.5h1M15 9.5h1M16 9.5h1M17 9.5h1M18 9.5h1M6 10.5h1M7 10.5h1M8 10.5h1M9 10.5h1M10 10.5h1M11 10.5h1M12 10.5h1M13 10.5h1M14 10.5h1M15 10.5h1M16 10.5h1M17 10.5h1M18 10.5h1M6 11.5h1M7 11.5h1M8 11.5h1M9 11.5h1M10 11.5h1M11 11.5h1M12 11.5h1M13 11.5h1M14 11.5h1M15 11.5h1M16 11.5h1M17 11.5h1M18 11.5h1M19 11.5h1M6 12.5h1M7 12.5h1M8 12.5h1M9 12.5h1M15 12.5h1M16 12.5h1M17 12.5h1M18 12.5h1M7 13.5h1M8 13.5h1M16 13.5h1M17 13.5h1M47 22.5h1M48 22.5h1M49 22.5h1M50 22.5h1M51 22.5h1M52 22.5h1M27 23.5h1M28 23.5h1M29 23.5h1M30 23.5h1M31 23.5h1M32 23.5h1M33 23.5h1M34 23.5h1M35 23.5h1M36 23.5h1M37 23.5h1M38 23.5h1M39 23.5h1M40 23.5h1M41 23.5h1M42 23.5h1M43 23.5h1M44 23.5h1M45 23.5h1M46 23.5h1M47 23.5h1M48 23.5h1M49 23.5h1M50 23.5h1M51 23.5h1M52 23.5h1M27 24.5h1M28 24.5h1M29 24.5h1M30 24.5h1M31 24.5h1M32 24.5h1M33 24.5h1M34 24.5h1M35 24.5h1M36 24.5h1M37 24.5h1M38 24.5h1M39 24.5h1M40 24.5h1M41 24.5h1M42 24.5h1M43 24.5h1M44 24.5h1M45 24.5h1M46 24.5h1M47 24.5h1M48 24.5h1M30 25.5h1M31 25.5h1M32 25.5h1M33 25.5h1M34 25.5h1M35 25.5h1M36 25.5h1M37 25.5h1M38 25.5h1M39 25.5h1M40 25.5h1M41 25.5h1M42 25.5h1M43 25.5h1M44 25.5h1M45 25.5h1M39 26.5h1M40 26.5h1M41 26.5h1M42 26.5h1M43 26.5h1M39 27.5h1M40 27.5h1M38 28.5h1M39 28.5h1M40 28.5h1M38 29.5h1M16 32.5h1M17 32.5h1M18 32.5h1M20 32.5h1M21 32.5h1M36 32.5h1M37 32.5h1M13 33.5h1M14 33.5h1M15 33.5h1M16 33.5h1M17 33.5h1M18 33.5h1M20 33.5h1M21 33.5h1M22 33.5h1M35 33.5h1M36 33.5h1M37 33.5h1M38 33.5h1M39 33.5h1M40 33.5h1M41 33.5h1M42 33.5h1M12 34.5h1M13 34.5h1M14 34.5h1M15 34.5h1M16 34.5h1M17 34.5h1M18 34.5h1M19 34.5h1M20 34.5h1M21 34.5h1M22 34.5h1M24 34.5h1M39 34.5h1M40 34.5h1M11 35.5h1M12 35.5h1M13 35.5h1M14 35.5h1M15 35.5h1M16 35.5h1M17 35.5h1M18 35.5h1M19 35.5h1M20 35.5h1M21 35.5h1M23 35.5h1M24 35.5h1M25 35.5h1M11 36.5h1M12 36.5h1M13 36.5h1M15 36.5h1M16 36.5h1M17 36.5h1M18 36.5h1M19 36.5h1M20 36.5h1M21 36.5h1M23 36.5h1M24 36.5h1M9 37.5h1M10 37.5h1M12 37.5h1M13 37.5h1M15 37.5h1M16 37.5h1M17 37.5h1M19 37.5h1M20 37.5h1M22 37.5h1M23 37.5h1M24 37.5h1M9 38.5h1M10 38.5h1M11 38.5h1M13 38.5h1M16 38.5h1M20 38.5h1M22 38.5h1M23 38.5h1M25 38.5h1M26 38.5h1M27 38.5h1M10 39.5h1M11 39.5h1M17 39.5h1M18 39.5h1M20 39.5h1M21 39.5h1M25 39.5h1M26 39.5h1M11 40.5h1M12 40.5h1M16 40.5h1M17 40.5h1M18 40.5h1M19 40.5h1M20 40.5h1M21 40.5h1M23 40.5h1M24 40.5h1M25 40.5h1M26 40.5h1M8 41.5h1M9 41.5h1M15 41.5h1M16 41.5h1M17 41.5h1M18 41.5h1M19 41.5h1M20 41.5h1M21 41.5h1M22 41.5h1M23 41.5h1M24 41.5h1M8 42.5h1M9 42.5h1M10 42.5h1M11 42.5h1M14 42.5h1M15 42.5h1M16 42.5h1M17 42.5h1M18 42.5h1M19 42.5h1M20 42.5h1M21 42.5h1M22 42.5h1M25 42.5h1M26 42.5h1M27 42.5h1M28 42.5h1M9 43.5h1M10 43.5h1M11 43.5h1M12 43.5h1M13 43.5h1M14 43.5h1M15 43.5h1M16 43.5h1M17 43.5h1M18 43.5h1M19 43.5h1M20 43.5h1M23 43.5h1M24 43.5h1M25 43.5h1M26 43.5h1M27 43.5h1M28 43.5h1M14 44.5h1M15 44.5h1M16 44.5h1M17 44.5h1M18 44.5h1M19 44.5h1M20 44.5h1M22 44.5h1M26 44.5h1M27 44.5h1M9 45.5h1M10 45.5h1M11 45.5h1M12 45.5h1M13 45.5h1M14 45.5h1M16 45.5h1M17 45.5h1M18 45.5h1M19 45.5h1M20 45.5h1M22 45.5h1M23 45.5h1M9 46.5h1M10 46.5h1M11 46.5h1M12 46.5h1M15 46.5h1M16 46.5h1M19 46.5h1M20 46.5h1M21 46.5h1M22 46.5h1M23 46.5h1M24 46.5h1M25 46.5h1M26 46.5h1M27 46.5h1M13 47.5h1M14 47.5h1M15 47.5h1M18 47.5h1M19 47.5h1M20 47.5h1M25 47.5h1M26 47.5h1M27 47.5h1M28 47.5h1M11 48.5h1M12 48.5h1M13 48.5h1M17 48.5h1M19 48.5h1M20 48.5h1M22 48.5h1M23 48.5h1M10 49.5h1M11 49.5h1M12 49.5h1M13 49.5h1M16 49.5h1M19 49.5h1M20 49.5h1M23 49.5h1M24 49.5h1M25 49.5h1M10 50.5h1M11 50.5h1M12 50.5h1M15 50.5h1M16 50.5h1M20 50.5h1M24 50.5h1M25 50.5h1M15 51.5h1M16 51.5h1M20 51.5h1M25 51.5h1M15 52.5h1" stroke="#10302e"/>
+        <path d="M16 1.5h1M6 2.5h1M7 2.5h1M8 2.5h1M9 2.5h1M10 2.5h1M15 2.5h1M16 2.5h1M17 2.5h1M18 2.5h1M5 3.5h1M6 3.5h1M10 3.5h1M11 3.5h1M14 3.5h1M18 3.5h1M5 4.5h1M6 4.5h1M11 4.5h1M13 4.5h1M14 4.5h1M18 4.5h1M5 5.5h1M19 5.5h1M5 6.5h1M19 6.5h1M5 7.5h1M19 7.5h1M5 8.5h1M19 8.5h1M5 9.5h1M19 9.5h1M5 10.5h1M19 10.5h1M5 11.5h1M20 11.5h1M5 12.5h1M10 12.5h1M11 12.5h1M12 12.5h1M13 12.5h1M14 12.5h1M19 12.5h1M5 13.5h1M6 13.5h1M9 13.5h1M12 13.5h1M13 13.5h1M15 13.5h1M18 13.5h1M6 14.5h1M7 14.5h1M8 14.5h1M16 14.5h1M48 21.5h1M49 21.5h1M50 21.5h1M24 22.5h1M25 22.5h1M26 22.5h1M27 22.5h1M28 22.5h1M29 22.5h1M30 22.5h1M38 22.5h1M39 22.5h1M40 22.5h1M41 22.5h1M42 22.5h1M43 22.5h1M44 22.5h1M45 22.5h1M46 22.5h1M53 22.5h1M54 22.5h1M24 23.5h1M25 23.5h1M26 23.5h1M53 23.5h1M25 24.5h1M26 24.5h1M49 24.5h1M50 24.5h1M51 24.5h1M52 24.5h1M53 24.5h1M26 25.5h1M27 25.5h1M28 25.5h1M29 25.5h1M46 25.5h1M32 26.5h1M33 26.5h1M34 26.5h1M35 26.5h1M36 26.5h1M37 26.5h1M38 26.5h1M44 26.5h1M45 26.5h1M35 27.5h1M36 27.5h1M37 27.5h1M38 27.5h1M41 27.5h1M42 27.5h1M37 28.5h1M37 29.5h1M39 29.5h1M37 30.5h1M16 31.5h1M17 31.5h1M18 31.5h1M36 31.5h1M37 31.5h1M38 31.5h1M39 31.5h1M40 31.5h1M41 31.5h1M12 32.5h1M13 32.5h1M14 32.5h1M22 32.5h1M35 32.5h1M38 32.5h1M39 32.5h1M40 32.5h1M41 32.5h1M42 32.5h1M43 32.5h1M12 33.5h1M19 33.5h1M24 33.5h1M34 33.5h1M43 33.5h1M10 34.5h1M11 34.5h1M23 34.5h1M25 34.5h1M26 34.5h1M34 34.5h1M35 34.5h1M36 34.5h1M37 34.5h1M38 34.5h1M41 34.5h1M42 34.5h1M10 35.5h1M22 35.5h1M37 35.5h1M38 35.5h1M39 35.5h1M40 35.5h1M9 36.5h1M10 36.5h1M14 36.5h1M22 36.5h1M25 36.5h1M39 36.5h1M8 37.5h1M11 37.5h1M14 37.5h1M18 37.5h1M21 37.5h1M26 37.5h1M27 37.5h1M28 37.5h1M39 37.5h1M8 38.5h1M12 38.5h1M14 38.5h1M15 38.5h1M17 38.5h1M18 38.5h1M19 38.5h1M21 38.5h1M28 38.5h1M39 38.5h1M40 38.5h1M9 39.5h1M12 39.5h1M13 39.5h1M14 39.5h1M15 39.5h1M16 39.5h1M19 39.5h1M22 39.5h1M24 39.5h1M27 39.5h1M39 39.5h1M40 39.5h1M8 40.5h1M13 40.5h1M14 40.5h1M15 40.5h1M22 40.5h1M27 40.5h1M38 40.5h1M39 40.5h1M40 40.5h1M7 41.5h1M10 41.5h1M11 41.5h1M12 41.5h1M13 41.5h1M14 41.5h1M25 41.5h1M28 41.5h1M39 41.5h1M7 42.5h1M12 42.5h1M13 42.5h1M23 42.5h1M24 42.5h1M29 42.5h1M8 43.5h1M21 43.5h1M22 43.5h1M29 43.5h1M10 44.5h1M11 44.5h1M12 44.5h1M13 44.5h1M21 44.5h1M23 44.5h1M24 44.5h1M25 44.5h1M28 44.5h1M39 44.5h1M8 45.5h1M15 45.5h1M21 45.5h1M24 45.5h1M25 45.5h1M26 45.5h1M27 45.5h1M38 45.5h1M39 45.5h1M8 46.5h1M14 46.5h1M17 46.5h1M18 46.5h1M28 46.5h1M29 46.5h1M38 46.5h1M39 46.5h1M8 47.5h1M9 47.5h1M10 47.5h1M12 47.5h1M16 47.5h1M17 47.5h1M21 47.5h1M22 47.5h1M23 47.5h1M24 47.5h1M29 47.5h1M38 47.5h1M39 47.5h1M40 47.5h1M10 48.5h1M14 48.5h1M16 48.5h1M18 48.5h1M21 48.5h1M24 48.5h1M26 48.5h1M27 48.5h1M28 48.5h1M38 48.5h1M39 48.5h1M15 49.5h1M17 49.5h1M22 49.5h1M26 49.5h1M39 49.5h1M9 50.5h1M13 50.5h1M17 50.5h1M19 50.5h1M21 50.5h1M23 50.5h1M26 50.5h1M27 50.5h1M38 50.5h1M39 50.5h1M10 51.5h1M11 51.5h1M12 51.5h1M14 51.5h1M17 51.5h1M19 51.5h1M21 51.5h1M22 51.5h1M24 51.5h1M26 51.5h1M27 51.5h1M39 51.5h1M13 52.5h1M14 52.5h1M16 52.5h1M18 52.5h1M20 52.5h1M21 52.5h1M22 52.5h1M25 52.5h1M26 52.5h1M39 52.5h1M13 53.5h1M14 53.5h1M15 53.5h1M16 53.5h1M18 53.5h1M20 53.5h1M22 53.5h1M23 53.5h1M39 53.5h1M13 54.5h1M14 54.5h1M15 54.5h1M16 54.5h1M18 54.5h1M19 54.5h1M20 54.5h1M22 54.5h1M23 54.5h1" stroke="#b26802"/>
+      </svg>
+      <figcaption id="support-caption">All 55 × 55 display pixels, with row zero at the top. Dark green marks 431 pixels detected by every rule. Ochre marks 326 detected by some rules. White marks 2,268 with no crossing.</figcaption>
+    </figure>
+    <div>
+      <table class="support-counts">
+        <caption>First crossings by divisor</caption>
+        <thead><tr><th scope="col">Divisor</th><th scope="col">Detected</th><th scope="col">Unknown</th></tr></thead>
+        <tbody><tr><th scope="row">3</th><td>431</td><td>2,594</td></tr><tr><th scope="row">4</th><td>594</td><td>2,431</td></tr><tr><th scope="row">4.5 (default)</th><td>645</td><td>2,380</td></tr><tr><th scope="row">5</th><td>692</td><td>2,333</td></tr><tr><th scope="row">6</th><td>757</td><td>2,268</td></tr></tbody>
+      </table>
+      <p>The threshold is the volume maximum divided by the listed value. Higher divisors lower that threshold. A detected pixel can have different depths under different rules.</p>
+      <p>The widest first-crossing span is 19 bins at display row 35, column 39, across 4 detected rules. <a id="inspect-span" href="#pixel=35,39" hidden>Inspect this pixel</a></p>
+      <p>Missing crossings are omitted from the span. A missing crossing does not show the space is empty.</p>
+    </div>
+  </div>
+</section>
 <section class="projections wrap" id="projections" aria-labelledby="projections-title">
   <div class="section-head"><h2 id="projections-title">Saved projections</h2><p>Two views of the same full reconstruction. The H, dinosaur and star are features of the published Figure 2 scene.</p></div>
   <div class="projection-pair">
@@ -205,7 +238,7 @@ figcaption { margin-top: 6px; font-size: 14px; }
   <div class="section-head"><h2 id="sources-title">Source and limits</h2><p>The measurements, scene and released method are from Li et al. (2025). EchoSight contributed a Python port and the inspection display. The separate EchoSight room pipeline is outside this experiment.</p></div>
   <div class="source-grid">
     <div><h3>Published experiment</h3><p>Tailin Li, Ilya Starshynov, Khaled Kassem, Zongliang Xie, Ge Ren, Yihan Luo and Daniele Faccio.</p><ul class="source-links"><li><a href="https://doi.org/10.5525/gla.researchdata.2046">Figure 2 dataset · 10.5525/gla.researchdata.2046</a></li><li><a href="https://doi.org/10.1038/s42005-025-02335-3">Original paper · 10.1038/s42005-025-02335-3</a></li><li><a href="https://creativecommons.org/licenses/by/4.0/">Data and source-derived figures · CC BY 4.0</a></li><li><a href="NOTICE.md">Attribution and port changes</a></li></ul></div>
-    <div><h3>Reconstructed volume</h3><dl class="metadata"><dt>Volume</dt><dd>3125 × 55 × 55 float64 bins</dd><dt>Threshold depths</dt><dd>1.131900–1.470784 m · 645 of 3025 pixels</dd><dt>Source bin spacing</dt><dd>1.372 mm from the released speed and sampling interval. Bin spacing does not measure resolution.</dd></dl><p><a href="https://github.com/nazeeh111/EchoSight/blob/backend/implementation/docs/MEASURED_NLOS.md">Reproduce this case</a> · <a href="https://github.com/nazeeh111/EchoSight/releases/tag/v0.3.2">Download 0.3.2</a></p></div>
+    <div><h3>Reconstructed volume</h3><dl class="metadata"><dt>Volume</dt><dd>3125 × 55 × 55 float64 bins</dd><dt>Threshold depths</dt><dd>1.131900–1.470784 m · 645 of 3025 pixels</dd><dt>Source bin spacing</dt><dd>1.372 mm from the released speed and sampling interval. Bin spacing does not measure resolution.</dd></dl><p><a href="https://github.com/nazeeh111/EchoSight/blob/main/docs/MEASURED_NLOS.md">Reproduce this case</a> · <a href="https://github.com/nazeeh111/EchoSight/releases/tag/v0.3.3">Historical release 0.3.3</a></p></div>
   </div>
   <details><summary>Interpretation limits</summary><ul><li>Published released-code route port, not a new f-k or adaptive-sampling method.</li><li>Paper Methods describes a ±30 kHz band-pass absent from released Fig2 scripts; input prefilter status is unknown.</li><li>No native MATLAB numerical-output equivalence established; small independent arithmetic checks and qualitative published comparison only.</li><li>Source coordinates/depth are unregistered: no relay-wall/world transform, time-zero offset or independently calibrated sound speed.</li><li>Published figure depth labels differ; no guessed calibration offset applied.</li></ul></details>
   <details><summary>Display encoding and saved array identities</summary>
@@ -373,6 +406,30 @@ window.addEventListener('resize', () => drawProfile(Number(slider.value)));
 element('axial-view').hidden = false;
 element('axial-link').hidden = false;
 draw();
+
+// Link a scene-level comparison to the original native coordinate and profile.
+function followPixel() {
+  const match = /^#pixel=(\d{1,2}),(\d{1,2})$/.exec(location.hash);
+  if (!match) return;
+  const row = Number(match[1]), column = Number(match[2]);
+  if (row >= side || column >= side) return;
+  selectPixel(column, row);
+  const {crossings} = inspectPixel();
+  const preferred = crossings[diagnostic.divisors.indexOf(diagnostic.default_divisor)];
+  const index = inWindow(preferred) ? preferred : crossings.find(inWindow);
+  if (index !== undefined) selectFrame(index - spec.first_volume_index_zero_based);
+  document.querySelector('.diagnostics').open = true;
+  canvas.focus();
+}
+const inspectSpan = element('inspect-span');
+if (inspectSpan) {
+  inspectSpan.hidden = false;
+  inspectSpan.addEventListener('click', () => {
+    if (location.hash === inspectSpan.hash) followPixel();
+  });
+}
+window.addEventListener('hashchange', followPixel);
+followPixel();
 </script>
 </body>
 </html>
