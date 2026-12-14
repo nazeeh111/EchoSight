@@ -5,10 +5,49 @@ import hashlib
 from html import escape
 from pathlib import Path
 import json
+import math
 import re
+
+from .nlos_thresholds import compare_rules, DEFAULT, DIVISORS, SPACING
 
 _ASSETS = Path(__file__).with_name("inspection")
 _THUMBNAIL = "data:image/png;base64,"
+
+
+def _support_fields(diagnostic, diagnostic_hash, depths, count):
+    """Render every saved decision, including pixels with no threshold crossing."""
+    raw = (json.dumps(diagnostic, separators=(",", ":"), allow_nan=False) + "\n").encode()
+    if hashlib.sha256(raw).hexdigest() != diagnostic_hash:
+        raise ValueError("Threshold diagnostic digest mismatch")
+    summary, pixels = compare_rules(diagnostic)
+    default = DIVISORS.index(DEFAULT)
+    if count != summary["pixels_per_rule"][default]:
+        raise ValueError("Threshold decisions disagree with default pixel count")
+    paths = {"all": [], "some": []}
+    for pixel in pixels:
+        row, col = pixel["display_rc"]
+        source_bin = pixel["first_source_bins"][default]
+        depth = depths[row][col]
+        if ((source_bin is None) != (depth is None) or
+                (depth is not None and not math.isclose(depth, source_bin * SPACING, rel_tol=1e-12))):
+            raise ValueError("Threshold decisions disagree with default depth grid")
+        if pixel["crossing_count"]:
+            group = "all" if pixel["crossing_count"] == len(DIVISORS) else "some"
+            paths[group].append(f"M{col} {row}.5h1")
+    rows = "".join(
+        f'<tr><th scope="row">{d}{" (default)" if d == DEFAULT else ""}</th><td>{n:,}</td>'
+        f'<td>{summary["total_pixels"] - n:,}</td></tr>'
+        for d, n in zip(DIVISORS, summary["pixels_per_rule"], strict=True))
+    widest = summary["widest_span"]
+    jump = "No pixel crossed more than one threshold."
+    if widest:
+        row, col = widest["display_rc"]
+        jump = (f'The widest first-crossing span is {widest["span_bins"]} bins at display row {row}, '
+                f'column {col}, across {widest["crossing_count"]} detected rules. '
+                f'<a id="inspect-span" href="#pixel={row},{col}" hidden>Inspect this pixel</a>')
+    return {"ALLPATH": "".join(paths["all"]), "SOMEPATH": "".join(paths["some"]),
+            "ALLCOUNT": f'{summary["all_rules"]:,}', "SOMECOUNT": f'{summary["some_rules"]:,}',
+            "NONECOUNT": f'{summary["no_rules"]:,}', "SUPPORTROWS": rows, "SPAN": jump}
 
 
 def render_inspection(*, axial, frames, depths, diagnostic, diagnostic_hash,
@@ -38,9 +77,10 @@ def render_inspection(*, axial, frames, depths, diagnostic, diagnostic_hash,
     depth_range = "No crossings" if lo is None else f"{lo:.6f}–{hi:.6f} m"
     notice = (
         "NOTICE.md" if hosted else
-        "https://github.com/nazeeh111/EchoSight/blob/backend/implementation/echosight/LICENSE_SCOPE.txt"
+        "https://github.com/nazeeh111/EchoSight/blob/main/echosight/LICENSE_SCOPE.txt"
     )
     fields = {
+        **_support_fields(diagnostic, diagnostic_hash, depths, results["finite_depth_pixels"]),
         "STYLE": (_ASSETS / "style.css").read_text(encoding="utf-8"),
         "SCRIPT": (_ASSETS / "viewer.js").read_text(encoding="utf-8"),
         "PAYLOAD": embedded, "FRAMECOUNT": frame_count,

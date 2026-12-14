@@ -1,6 +1,6 @@
 """Check a wheel installation with its venv Python -I, outside source imports.
 
-Uses only temporary synthetic inputs. No network, device or measured-data run.
+Uses temporary synthetic inputs and packaged threshold decisions. No network, device or new measured-data run.
 """
 import contextlib
 import io
@@ -38,6 +38,10 @@ def check():
                 code = main(list(map(str, arguments)))
             if code != expected:
                 raise RuntimeError(f'CLI {arguments[0]} failed ({code}): {output.getvalue()}')
+            return output.getvalue()
+        summary = json.loads(run("nlos-thresholds", "--pixel", 35, 39))
+        assert summary["pixels_per_rule"] == [431, 594, 645, 692, 757]
+        assert summary["pixel"]["span_bins"] == 19
         run('probe', root / 'probe')
         before_probe = (root / 'probe/probe.wav').read_bytes()
         run('probe', root / 'probe', expected=2)
@@ -70,7 +74,7 @@ def check():
             raise RuntimeError('Isolated installed NLOS worker did not reach its input validation: ' + worker.stderr.decode(errors='replace'))
         assert not (root / 'volume.npy').exists()
     print(json.dumps({'status': 'passed', 'installed_package': str(package), 'installed_ui': str(assets),
-                      'checks': ['packaged_assets', 'synthetic_cli_roundtrip', 'input_preservation',
+                      'checks': ['packaged_assets', 'published_thresholds', 'synthetic_cli_roundtrip', 'input_preservation',
                                  'isolated_worker_wrong_shape_rejection'],
                       'physical_or_full_measured_validation': False}, indent=2))
 

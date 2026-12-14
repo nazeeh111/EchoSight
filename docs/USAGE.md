@@ -7,7 +7,7 @@ EchoSight is a local backend for processing lossless recordings into supported 3
 Use macOS or Linux, Git, and Python 3.12 or later with compatible NumPy/SciPy wheels. Clone the repository:
 
 ```sh
-git clone --branch backend/implementation https://github.com/nazeeh111/EchoSight.git
+git clone https://github.com/nazeeh111/EchoSight.git
 cd EchoSight
 python3.12 -m venv .venv
 source .venv/bin/activate

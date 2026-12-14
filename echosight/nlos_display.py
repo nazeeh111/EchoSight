@@ -8,6 +8,8 @@ import zlib
 import numpy as np
 
 from .nlos_inspection import render_inspection
+from .nlos_thresholds import (DIVISORS as THRESHOLD_DIVISORS, DEFAULT, INDEXING, ORIENTATION,
+                              PEAK_RULE, INTERPRETATION, NATIVE_SOURCE)
 
 def substitute(template,values):
     # One pass: inserted base64/numeric data must never be rescanned as tokens.
@@ -50,7 +52,6 @@ def axial_display(volume,spacing):
         'global_volume_maximum':maximum,'sha256':hashlib.sha256(raw).hexdigest()}
 
 
-THRESHOLD_DIVISORS=(3,4,4.5,5,6)
 
 def threshold_diagnostics(volume,spacing):
     """Full-precision rules over the full volume; grids follow displayed xy."""
@@ -64,17 +65,17 @@ def threshold_diagnostics(volume,spacing):
         first[~detected.any(axis=0)]=None
         crossings.append(np.flip(first,axis=(0,1)).tolist())
     return {'schema':'echosight.nlos-threshold-diagnostics/1',
-        'divisors':list(THRESHOLD_DIVISORS),'default_divisor':4.5,
+        'divisors':list(THRESHOLD_DIVISORS),'default_divisor':DEFAULT,
         'thresholds':[maximum/divisor for divisor in THRESHOLD_DIVISORS],
         'global_volume_maximum':maximum,'volume_shape':list(volume.shape),
         'depth_bin_spacing_m':float(spacing),
-        'index_convention':'zero-based native volume depth indices; source depth=(index+1)*spacing; null=no strict crossing',
-        'grid_convention':'display rows/columns, both native spatial axes reversed',
+        'index_convention':INDEXING,
+        'grid_convention':ORIENTATION,
         'first_crossing_volume_indices':crossings,
         'axial_maximum_volume_indices':np.flip(volume.argmax(axis=0),axis=(0,1)).tolist(),
         'axial_maximum_amplitudes':np.flip(volume.max(axis=0),axis=(0,1)).tolist(),
-        'peak_rule':'first full-volume maximum; index0 for all-zero profiles is not a detection',
-        'interpretation':'Threshold sensitivity only, not confidence, physical surface, uncertainty or resolution'}
+        'peak_rule':PEAK_RULE,
+        'interpretation':INTERPRETATION}
 
 
 def save_display(destination,volume,depth,amplitude,report):
@@ -84,8 +85,8 @@ def save_display(destination,volume,depth,amplitude,report):
     with (destination/'threshold-diagnostics.json').open('xb') as f:f.write(diagnostic_bytes)
     report['threshold_diagnostics']={'file':'threshold-diagnostics.json','schema':diagnostics['schema'],
         'bytes':len(diagnostic_bytes),'sha256':hashlib.sha256(diagnostic_bytes).hexdigest(),
-        'source':'full-precision full volume, before display quantization; same source axes and depth convention',
-        'divisors':list(THRESHOLD_DIVISORS),'default_divisor':4.5,'interpretation':diagnostics['interpretation']}
+        'source':NATIVE_SOURCE,
+        'divisors':list(THRESHOLD_DIVISORS),'default_divisor':DEFAULT,'interpretation':diagnostics['interpretation']}
     color,gray=display_arrays(depth,amplitude)
     images=[]
     for name,array in [('depth-amplitude.png',color),('amplitude.png',gray)]:

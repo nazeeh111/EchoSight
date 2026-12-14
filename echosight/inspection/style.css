@@ -29,7 +29,7 @@ button:disabled { cursor: default; opacity: .45; }
 .mast a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .mast a:hover { text-decoration: underline; }
 .wordmark { font-size: 21px; font-weight: 760; letter-spacing: -.046em; }
-.mast nav { display: flex; gap: clamp(12px, 3vw, 38px); font-size: 14px; }
+.mast nav { display: flex; flex-wrap: wrap; gap: clamp(12px, 3vw, 38px); font-size: 14px; }
 .intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(16px, 4vw, 60px); align-items: end; padding-block: 28px 30px; }
 .sample { font-size: 14px; font-weight: 650; color: var(--muted); margin-bottom: 7px; }
 h1, h2, h3 { line-height: 1.12; letter-spacing: -.044em; }
@@ -103,6 +103,13 @@ figcaption { margin-top: 6px; font-size: 14px; }
 .metadata dt, .hashes dt { font-weight: 650; }
 .metadata dd, .hashes dd { margin-bottom: 6px; }
 .hashes dd { overflow-wrap: anywhere; }
+.support-grid { display: block; width: min(100%, 440px); border: 1px solid var(--line); }
+.support p { margin-top: 16px; max-width: 56ch; }
+.support-counts { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.support-counts caption { font-size: 1.3rem; margin-bottom: 12px; }
+.support-counts td, .support-counts th { padding-block: 8px; }
+.support-counts th:not(:first-child), .support-counts td { text-align: right; width: 32%; }
+.support-counts tbody th { font-weight: 500; }
 @media (min-width: 900px) { .scan { position: sticky; top: 0; align-self: start; } }
 @media (max-width: 880px) {
   .workspace { grid-template-columns: 1fr; }
@@ -111,7 +118,7 @@ figcaption { margin-top: 6px; font-size: 14px; }
   .intro > p { max-width: 64ch; }
 }
 @media (max-width: 600px) {
-  .mast { min-height: 56px; gap: 7px; }
+  .mast { flex-wrap: wrap; min-height: 56px; gap: 7px; }
   .mast nav { gap: 10px; font-size: 12px; }
   .wordmark { font-size: 18px; }
   .intro { padding-bottom: 18px; gap: 9px; }

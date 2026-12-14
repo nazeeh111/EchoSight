@@ -11,7 +11,7 @@
 <a class="skip" href="#main">Skip to explorer</a>
 <header class="mast wrap">
   <a class="wordmark" href="https://github.com/nazeeh111/EchoSight">EchoSight</a>
-  <nav aria-label="Explorer"><a id="axial-link" href="#axial-view" hidden>Axial viewer</a><a href="#projections">Projections</a><a href="#sources">Sources</a></nav>
+  <nav aria-label="Explorer"><a id="axial-link" href="#axial-view" hidden>Axial viewer</a><a href="#sensitivity">Thresholds</a><a href="#projections">Projections</a><a href="#sources">Sources</a></nav>
 </header>
 <main id="main">
 <section class="intro wrap" aria-labelledby="title">
@@ -59,6 +59,32 @@
   <p class="instrument-note">Nearest-neighbor view of {{FRAMECOUNT}} saved slices on the native 55 × 55 array. Coordinates use the unregistered source plane. The viewer opens at the strongest saved display sample. An amplitude rounded to zero does not establish free space.</p>
 </section>
 <noscript><p class="wrap fallback">The axial viewer uses JavaScript. The original projection images and source notes are available below.</p></noscript>
+<section class="projections wrap" id="sensitivity" aria-labelledby="sensitivity-title">
+  <div class="section-head">
+    <h2 id="sensitivity-title">Which pixels persist?</h2>
+    <p>Change the threshold and a return can appear, disappear or shift in depth. The map compares five first-crossing rules on the same full-precision reconstruction. It shows threshold sensitivity, not confidence.</p>
+  </div>
+  <div class="projection-pair support">
+    <figure>
+      <svg class="support-grid" viewBox="0 0 55 55" role="img" aria-labelledby="support-caption" shape-rendering="crispEdges">
+        <rect width="55" height="55" fill="#fff"/>
+        <path d="{{ALLPATH}}" stroke="#10302e"/>
+        <path d="{{SOMEPATH}}" stroke="#b26802"/>
+      </svg>
+      <figcaption id="support-caption">All 55 × 55 display pixels, with row zero at the top. Dark green marks {{ALLCOUNT}} pixels detected by every rule. Ochre marks {{SOMECOUNT}} detected by some rules. White marks {{NONECOUNT}} with no crossing.</figcaption>
+    </figure>
+    <div>
+      <table class="support-counts">
+        <caption>First crossings by divisor</caption>
+        <thead><tr><th scope="col">Divisor</th><th scope="col">Detected</th><th scope="col">Unknown</th></tr></thead>
+        <tbody>{{SUPPORTROWS}}</tbody>
+      </table>
+      <p>The threshold is the volume maximum divided by the listed value. Higher divisors lower that threshold. A detected pixel can have different depths under different rules.</p>
+      <p>{{SPAN}}</p>
+      <p>Missing crossings are omitted from the span. A missing crossing does not show the space is empty.</p>
+    </div>
+  </div>
+</section>
 <section class="projections wrap" id="projections" aria-labelledby="projections-title">
   <div class="section-head"><h2 id="projections-title">Saved projections</h2><p>Two views of the same full reconstruction. The H, dinosaur and star are features of the published Figure 2 scene.</p></div>
   <div class="projection-pair">
@@ -80,7 +106,7 @@
   <div class="section-head"><h2 id="sources-title">Source and limits</h2><p>The measurements, scene and released method are from Li et al. (2025). EchoSight contributed a Python port and the inspection display. The separate EchoSight room pipeline is outside this experiment.</p></div>
   <div class="source-grid">
     <div><h3>Published experiment</h3><p>Tailin Li, Ilya Starshynov, Khaled Kassem, Zongliang Xie, Ge Ren, Yihan Luo and Daniele Faccio.</p><ul class="source-links"><li><a href="https://doi.org/10.5525/gla.researchdata.2046">Figure 2 dataset · 10.5525/gla.researchdata.2046</a></li><li><a href="https://doi.org/10.1038/s42005-025-02335-3">Original paper · 10.1038/s42005-025-02335-3</a></li><li><a href="https://creativecommons.org/licenses/by/4.0/">Data and source-derived figures · CC BY 4.0</a></li><li><a href="{{NOTICEURL}}">Attribution and port changes</a></li></ul></div>
-    <div><h3>Reconstructed volume</h3><dl class="metadata"><dt>Volume</dt><dd>{{SHAPE}} float64 bins</dd><dt>Threshold depths</dt><dd>{{DEPTHRANGE}} · {{COUNT}} of 3025 pixels</dd><dt>Source bin spacing</dt><dd>{{SPACING}} mm from the released speed and sampling interval. Bin spacing does not measure resolution.</dd></dl><p><a href="https://github.com/nazeeh111/EchoSight/blob/backend/implementation/docs/MEASURED_NLOS.md">Reproduce this case</a> · <a href="https://github.com/nazeeh111/EchoSight/releases/tag/v0.3.2">Download 0.3.2</a></p></div>
+    <div><h3>Reconstructed volume</h3><dl class="metadata"><dt>Volume</dt><dd>{{SHAPE}} float64 bins</dd><dt>Threshold depths</dt><dd>{{DEPTHRANGE}} · {{COUNT}} of 3025 pixels</dd><dt>Source bin spacing</dt><dd>{{SPACING}} mm from the released speed and sampling interval. Bin spacing does not measure resolution.</dd></dl><p><a href="https://github.com/nazeeh111/EchoSight/blob/main/docs/MEASURED_NLOS.md">Reproduce this case</a> · <a href="https://github.com/nazeeh111/EchoSight/releases/tag/v0.3.3">Historical release 0.3.3</a></p></div>
   </div>
   <details><summary>Interpretation limits</summary><ul>{{LIMITS}}</ul></details>
   <details><summary>Display encoding and saved array identities</summary>

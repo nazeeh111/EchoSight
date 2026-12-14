@@ -164,6 +164,20 @@ def process_fig2(source,destination,*,preset,sample_rate_hz,memory_budget_gib=6,
             raise
 
 
+def fig2_contract():
+    """Fixed source, processing and coordinate declarations shared by writer and reader."""
+    return {'schema':'echosight.nlos-fig2-report/1','status':'completed','route':'PHANTOM measuredNLOS published Fig2 code route',
+        'evidence_class':'external_measured_published_code_route','preset':PRESET,
+        'source':{'variable':'data_origin','shape':[55,55,25000],'dtype':'float64',
+            'bytes':INPUT_BYTES,'sha256':INPUT_SHA256,'record':'https://researchdata.gla.ac.uk/2046/','dataset_doi':'10.5525/gla.researchdata.2046',
+            'archive_url':'https://researchdata.gla.ac.uk/2046/3/Fig2.zip','archive_sha256':'ad6f7a44562e4fc74b4a61cd15223ce9f49338f879a16142bf4bb25782c656fd','license':'CC BY4.0'},
+        'method':{'paper_doi':'10.1038/s42005-025-02335-3','code_zip_sha256':'a66b0de38f08ae92243855dd522e9acf1b11f563e37b0c9416e0a99f5c4e5446',
+            'sampling_hz':1000000,'K':K,'temporal_reduction':'three adjacent pairwise sums','envelope':False,'spatial_interpolation':False,'threshold_divisor':THRESHOLD_DIVISOR},
+        'coordinates':{'volume_axes':['source_depth_bin','source_spatial_axis1_reversed','source_spatial_axis2_reversed'],
+            'lateral_source_extent_m':[-.21,.21],'depth_formula':'(first strict threshold index, counted from1)*343*(8e-6)/2',
+            'depth_bin_spacing_m':.001372,'invalid_depth':'NaN in NPY = no threshold crossing; not zero distance',
+            'registered_to_room_world':False,'independent_calibration':False,'display':'reverse both array axes to follow source imagesc descending ticks'}}
+
 def worker_main():
     """Fixed package-owned subprocess entry; argv source name is report-only."""
     from scipy.io import loadmat
@@ -182,22 +196,13 @@ def worker_main():
     for name,array in [('volume.npy',volume),('depth_m.npy',depth),('maximum_amplitude.npy',amplitude)]:
         with (destination/name).open('xb') as f:np.save(f,array,allow_pickle=False)
     finite=np.isfinite(depth)
-    report={'schema':'echosight.nlos-fig2-report/1','status':'completed','route':'PHANTOM measuredNLOS published Fig2 code route',
-        'evidence_class':'external_measured_published_code_route','preset':PRESET,
-        'source':{'path_supplied_for_provenance_only':source_name,'variable':'data_origin','shape':[55,55,25000],'dtype':'float64',
-            'bytes':INPUT_BYTES,'sha256':INPUT_SHA256,'record':'https://researchdata.gla.ac.uk/2046/','dataset_doi':'10.5525/gla.researchdata.2046',
-            'archive_url':'https://researchdata.gla.ac.uk/2046/3/Fig2.zip','archive_sha256':'ad6f7a44562e4fc74b4a61cd15223ce9f49338f879a16142bf4bb25782c656fd','license':'CC BY4.0'},
-        'method':{'paper_doi':'10.1038/s42005-025-02335-3','code_zip_sha256':'a66b0de38f08ae92243855dd522e9acf1b11f563e37b0c9416e0a99f5c4e5446',
-            'sampling_hz':1000000,'K':3,'temporal_reduction':'three adjacent pairwise sums','envelope':False,'spatial_interpolation':False,'threshold_divisor':4.5},
-        'coordinates':{'volume_axes':['source_depth_bin','source_spatial_axis1_reversed','source_spatial_axis2_reversed'],
-            'lateral_source_extent_m':[-.21,.21],'depth_formula':'(first strict threshold index, counted from1)*343*(8e-6)/2',
-            'depth_bin_spacing_m':.001372,'invalid_depth':'NaN in NPY = no threshold crossing; not zero distance',
-            'registered_to_room_world':False,'independent_calibration':False,'display':'reverse both array axes to follow source imagesc descending ticks'},
+    report={**fig2_contract(),
         'result':{'volume_shape':list(volume.shape),'threshold':threshold,'finite_depth_pixels':int(finite.sum()),
             'depth_min_m':float(depth[finite].min()) if finite.any() else None,'depth_max_m':float(depth[finite].max()) if finite.any() else None},
         'resources':{'working_memory_estimate_bytes':ESTIMATED_MEMORY_BYTES,'estimate_is_hard_memory_limit':False,'wall_s':time.monotonic()-started,
             'peak_worker_rss_bytes':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if sys.platform=='darwin' else resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
             'fft_workers':1,'cpu_limit_s':[min(240,hard),hard]},'implementation_sha256':digest_file(__file__),'limits':LIMITS}
+    report["source"]["path_supplied_for_provenance_only"]=source_name
     save_display(destination,volume,depth,amplitude,report)
     report['resources']['wall_s']=time.monotonic()-started
     report['resources']['peak_worker_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024)
