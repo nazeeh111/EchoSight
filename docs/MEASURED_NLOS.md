@@ -12,7 +12,8 @@ After the [source installation](../README.md#install-the-backend), use
 `echosight nlos-thresholds --pixel 35 39` to include an individual position.
 No raw input, FFT, device or internet connection is needed. For tabular
 analysis, `echosight nlos-thresholds --csv` writes one row per display
-pixel to standard output with source type, bin spacing and diagnostic digest.
+pixel to standard output with source type, bin spacing, diagnostic digest
+and an interpretation limit on every row.
 
 The bundled file is the exact [published diagnostic data](https://github.com/nazeeh111/EchoSight/blob/02973b002af047e7a6fc74f355021ae54826471a/threshold-diagnostics.json)
 derived from Li et al.’s [Figure 2 measurement](https://researchdata.gla.ac.uk/2046/).
@@ -44,9 +45,12 @@ independent observations nor confidence intervals.
 
 To examine a completed local reconstruction, add `--run work/fig2`. The
 command reads only `report.json` and `threshold-diagnostics.json` from that
-directory, checks their recorded identities and counts, and rejects runs
-marked failed. It checks consistency with your supplied report without
-authenticating its origin or rerunning the measurement. Preserve the full
+directory. It checks the pinned input identity, source array, processing
+settings, coordinate declarations, sidecar hash, threshold rules and volume
+shape. The default crossings must reproduce the reported threshold,
+detection count and depth range. Runs marked failed are rejected. These
+checks establish consistency between the supplied files. They cannot
+authenticate their origin or independently verify the source volume. Preserve the full
 output for independent recomputation.
 
 ## Exact input and execution

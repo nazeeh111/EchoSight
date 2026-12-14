@@ -8,7 +8,8 @@ import zlib
 import numpy as np
 
 from .nlos_inspection import render_inspection
-from .nlos_thresholds import DIVISORS as THRESHOLD_DIVISORS, DEFAULT, INDEXING, ORIENTATION
+from .nlos_thresholds import (DIVISORS as THRESHOLD_DIVISORS, DEFAULT, INDEXING, ORIENTATION,
+                              PEAK_RULE, INTERPRETATION, NATIVE_SOURCE)
 
 def substitute(template,values):
     # One pass: inserted base64/numeric data must never be rescanned as tokens.
@@ -73,8 +74,8 @@ def threshold_diagnostics(volume,spacing):
         'first_crossing_volume_indices':crossings,
         'axial_maximum_volume_indices':np.flip(volume.argmax(axis=0),axis=(0,1)).tolist(),
         'axial_maximum_amplitudes':np.flip(volume.max(axis=0),axis=(0,1)).tolist(),
-        'peak_rule':'first full-volume maximum; index0 for all-zero profiles is not a detection',
-        'interpretation':'Threshold sensitivity only, not confidence, physical surface, uncertainty or resolution'}
+        'peak_rule':PEAK_RULE,
+        'interpretation':INTERPRETATION}
 
 
 def save_display(destination,volume,depth,amplitude,report):
@@ -84,7 +85,7 @@ def save_display(destination,volume,depth,amplitude,report):
     with (destination/'threshold-diagnostics.json').open('xb') as f:f.write(diagnostic_bytes)
     report['threshold_diagnostics']={'file':'threshold-diagnostics.json','schema':diagnostics['schema'],
         'bytes':len(diagnostic_bytes),'sha256':hashlib.sha256(diagnostic_bytes).hexdigest(),
-        'source':'full-precision full volume, before display quantization; same source axes and depth convention',
+        'source':NATIVE_SOURCE,
         'divisors':list(THRESHOLD_DIVISORS),'default_divisor':DEFAULT,'interpretation':diagnostics['interpretation']}
     color,gray=display_arrays(depth,amplitude)
     images=[]

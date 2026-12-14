@@ -107,7 +107,7 @@ Its confidence labels, echo directions and material/color estimates are simulate
 
 ## Checks
 
-[![Checks](https://github.com/nazeeh111/EchoSight/actions/workflows/ci.yml/badge.svg?branch=backend%2Fimplementation)](https://github.com/nazeeh111/EchoSight/actions/workflows/ci.yml)
+[![Checks](https://github.com/nazeeh111/EchoSight/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nazeeh111/EchoSight/actions/workflows/ci.yml)
 
 From a full Git checkout, with the virtual environment active:
 

@@ -14,6 +14,9 @@ SIDE = 55
 SPACING = .001372
 INDEXING = "zero-based native volume depth indices; source depth=(index+1)*spacing; null=no strict crossing"
 ORIENTATION = "display rows/columns, both native spatial axes reversed"
+PEAK_RULE = "first full-volume maximum; index0 for all-zero profiles is not a detection"
+INTERPRETATION = "Threshold sensitivity only, not confidence, physical surface, uncertainty or resolution"
+NATIVE_SOURCE = "full-precision full volume, before display quantization; same source axes and depth convention"
 NAME = "threshold-diagnostics.json"
 PUBLISHED = Path(__file__).parent / "notices/li2025" / NAME
 PUBLISHED_SHA256 = "a5b32a4bc3b0dbf68db3869bd99742d51586d631121bd3b967661d43e640e3c0"
@@ -36,11 +39,13 @@ def compare_rules(diagnostic):
     maximum = diagnostic.get("global_volume_maximum")
     grids = diagnostic.get("first_crossing_volume_indices")
     if (diagnostic.get("schema") != "echosight.nlos-threshold-diagnostics/1" or
+            diagnostic.get("peak_rule") != PEAK_RULE or diagnostic.get("interpretation") != INTERPRETATION or
             diagnostic.get("volume_shape") != [3125, SIDE, SIDE] or
             diagnostic.get("index_convention") != INDEXING or diagnostic.get("grid_convention") != ORIENTATION or
             diagnostic.get("depth_bin_spacing_m") != SPACING or
             diagnostic.get("divisors") != list(DIVISORS) or diagnostic.get("default_divisor") != DEFAULT or
             not _number(maximum) or diagnostic.get("thresholds") != [maximum/d for d in DIVISORS] or
+            not all(map(_number, diagnostic["thresholds"])) or
             not isinstance(grids, list) or len(grids) != len(DIVISORS)):
         raise ValueError("Expected Figure 2 native shape, depth spacing and five threshold rules")
     amplitudes = _grid(diagnostic.get("axial_maximum_amplitudes"))
@@ -80,28 +85,61 @@ def compare_rules(diagnostic):
     return summary, pixels
 
 
+def _check_fields(actual, expected, section, required=None):
+    """Check all declared fixed metadata, including optional citation and axis labels."""
+    if not isinstance(actual, dict):
+        raise ValueError(f"Missing Figure 2 report section {section}")
+    for key, value in expected.items():
+        if required is not None and key not in required and key not in actual:
+            continue
+        if type(actual.get(key)) is not type(value) or actual[key] != value:
+            raise ValueError(f"Figure 2 report and saved diagnostics do not agree on {section}.{key}")
+
+
 def _read_run(folder):
     """Match fixed file names and hashes, without following paths supplied by a report."""
-    from .nlos import INPUT_SHA256, PRESET
+    from .nlos import fig2_contract
 
     if (folder / "FAILED.json").exists():
         raise ValueError("Run is marked failed or inconclusive")
     report = read_json_object(folder / "report.json", LIMIT)
     raw = read_bytes_bounded(folder / NAME, LIMIT)
     identity = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
-    try:
-        saved = report["threshold_diagnostics"]
-        ok = (report["schema"] == "echosight.nlos-fig2-report/1" and report["status"] == "completed"
-              and report["preset"] == PRESET and report["source"]["sha256"] == INPUT_SHA256
-              and report["files"][NAME] == identity and saved["file"] == NAME
-              and all(saved[key] == value for key, value in identity.items()))
-        count = report["result"]["finite_depth_pixels"]
-        ok = ok and type(count) is int
-    except (KeyError, TypeError):
-        ok = False
-    if not ok:
-        raise ValueError("Figure 2 report and saved threshold diagnostics do not agree")
-    return raw, count
+    contract = fig2_contract()
+    for section, required in (
+        ("source", {"sha256", "bytes", "variable", "shape", "dtype"}),
+        ("method", {"sampling_hz", "K", "envelope", "spatial_interpolation", "threshold_divisor"}),
+        ("coordinates", {"depth_bin_spacing_m", "registered_to_room_world", "independent_calibration"}),
+    ):
+        _check_fields(report.get(section), contract.pop(section), section, required)
+    _check_fields(report, contract, "report", {"schema", "status", "preset"})
+    _check_fields(report.get("files"), {NAME: identity}, "files")
+    receipt = report.get("threshold_diagnostics")
+    _check_fields(receipt, dict(file=NAME, **identity), "threshold_diagnostics")
+    return raw, receipt, report.get("result")
+
+
+def _check_result(receipt, result, diagnostic, pixels):
+    rules = {key: diagnostic[key] for key in ("schema", "divisors", "default_divisor")}
+    _check_fields(receipt, {**rules, "source": NATIVE_SOURCE, "interpretation": INTERPRETATION},
+                  "threshold_diagnostics", rules)
+    default = DIVISORS.index(DEFAULT)
+    _check_fields(result, dict(volume_shape=diagnostic["volume_shape"],
+                               threshold=diagnostic["thresholds"][default]), "result")
+    bins = [p["first_source_bins"][default] for p in pixels if p["first_source_bins"][default] is not None]
+    count = result.get("finite_depth_pixels")
+    if type(count) is not int or count != len(bins):
+        raise ValueError("Default crossing count differs from the saved result")
+    for field, extreme in (("depth_min_m", min), ("depth_max_m", max)):
+        value = result.get(field)
+        # The worker multiplies bin, speed and sample period separately.
+        # Allow only floating-point roundoff from applying the combined spacing.
+        if bins:
+            valid = _number(value) and math.isclose(value, extreme(bins) * SPACING, rel_tol=1e-15)
+        else:
+            valid = field in result and value is None
+        if not valid:
+            raise ValueError(f"Default crossings disagree with result.{field}")
 
 
 def inspect_thresholds(folder, pixel, as_csv, output):
@@ -110,20 +148,21 @@ def inspect_thresholds(folder, pixel, as_csv, output):
         if hashlib.sha256(raw).hexdigest() != PUBLISHED_SHA256:
             raise ValueError("Published threshold diagnostic digest mismatch")
     else:
-        raw, count = _read_run(folder)
-    summary, pixels = compare_rules(parse_json_object(raw))
-    if folder is not None and count != summary["pixels_per_rule"][DIVISORS.index(DEFAULT)]:
-        raise ValueError("Default crossing count differs from the saved result")
+        raw, receipt, result = _read_run(folder)
+    diagnostic = parse_json_object(raw)
+    summary, pixels = compare_rules(diagnostic)
+    if folder is not None:
+        _check_result(receipt, result, diagnostic, pixels)
     digest = hashlib.sha256(raw).hexdigest()
     source = "published_saved_diagnostics" if folder is None else "local_report_diagnostics"
     if as_csv:
         writer = csv.writer(output, lineterminator="\n")
         writer.writerow(["display_row", "display_column", "native_row", "native_column", "crossing_count",
                          "span_bins", *(f"first_bin_divisor_{d}" for d in DIVISORS),
-                         "depth_bin_spacing_m", "source", "diagnostic_sha256"])
+                         "depth_bin_spacing_m", "source", "diagnostic_sha256", "interpretation"])
         for p in pixels:
             writer.writerow([*p["display_rc"], *p["native_rc"], p["crossing_count"], p["span_bins"],
-                             *p["first_source_bins"], SPACING, source, digest])
+                             *p["first_source_bins"], SPACING, source, digest, summary["interpretation"]])
         return
     summary.update(schema="echosight.nlos-threshold-comparison/1", diagnostic_sha256=digest,
                    source=source,
